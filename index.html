@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cursed SMP Rankings</title>
+
+<style>
+body {
+    background:#05070d;
+    color:#e5e5e5;
+    font-family:Arial;
+    margin:0;
+}
+
+.header {
+    padding:12px;
+    background:#0d111a;
+    border-bottom:1px solid #1f2633;
+    text-align:center;
+    font-weight:bold;
+}
+
+.admin {
+    position:fixed;
+    top:10px;
+    right:10px;
+    background:#121826;
+    padding:6px 10px;
+    border-radius:6px;
+    border:1px solid #2a3345;
+    cursor:pointer;
+}
+
+/* ADD PANEL */
+.add-box {
+    text-align:center;
+    margin:10px;
+}
+
+.add-box input {
+    padding:6px;
+    border-radius:6px;
+    border:1px solid #2a3345;
+    background:#0f1624;
+    color:white;
+}
+
+.add-box button {
+    padding:6px 10px;
+    border-radius:6px;
+    border:1px solid #2a3345;
+    background:#1c2230;
+    color:white;
+    cursor:pointer;
+}
+
+/* LIST */
+.container {
+    width:95%;
+    margin:auto;
+}
+
+.row {
+    display:flex;
+    align-items:center;
+    background:#0f1624;
+    margin:8px 0;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #1c2433;
+}
+
+.rank {
+    width:50px;
+    font-size:18px;
+    color:#caa65a;
+}
+
+.player {
+    display:flex;
+    align-items:center;
+    flex:1;
+}
+
+.skin {
+    width:36px;
+    margin-right:10px;
+}
+
+.region {
+    width:60px;
+    text-align:center;
+    padding:4px;
+    border-radius:5px;
+    font-size:12px;
+}
+
+.NA{background:#3a1c1c;}
+.EU{background:#1c3a2b;}
+.AS{background:#2b1c3a;}
+
+button {
+    margin-left:5px;
+    padding:4px 6px;
+    border-radius:6px;
+    border:1px solid #2a3345;
+    background:#1c2230;
+    color:white;
+    cursor:pointer;
+}
+
+.hidden { display:none; }
+</style>
+</head>
+
+<body>
+
+<div class="admin" onclick="toggleAdmin()">Admin</div>
+
+<div class="header">Cursed SMP Rankings</div>
+
+<!-- ADD PLAYER UI -->
+<div id="addPanel" class="add-box hidden">
+    <input id="nameInput" placeholder="Enter Minecraft Name">
+    <input id="regionInput" placeholder="Region (NA/EU/AS)">
+    <button onclick="addPlayer()">Add</button>
+</div>
+
+<div class="container" id="list"></div>
+
+<script>
+const PASS = "3471@2710";
+let admin = false;
+
+let data = JSON.parse(localStorage.getItem("rank")) || [];
+
+function save(){
+    localStorage.setItem("rank", JSON.stringify(data));
+}
+
+function skin(name){
+    return "https://mc-heads.net/avatar/" + name;
+}
+
+/* ADMIN TOGGLE */
+function toggleAdmin(){
+    let p = prompt("Enter admin password:");
+    if(p === PASS){
+        admin = !admin;
+        document.getElementById("addPanel").classList.toggle("hidden");
+        render();
+    }
+}
+
+/* ADD PLAYER */
+function addPlayer(){
+    let name = document.getElementById("nameInput").value.trim();
+    let region = document.getElementById("regionInput").value.trim() || "NA";
+
+    if(!name) {
+        alert("Enter a name");
+        return;
+    }
+
+    data.push({
+        id: Date.now(),
+        name: name,
+        region: region
+    });
+
+    document.getElementById("nameInput").value = "";
+    save();
+    render();
+}
+
+/* EDIT PLAYER */
+function editPlayer(id){
+    let p = data.find(x => x.id === id);
+
+    let newName = prompt("Edit Name:", p.name);
+    let newRegion = prompt("Edit Region:", p.region);
+
+    if(newName) p.name = newName;
+    if(newRegion) p.region = newRegion;
+
+    save();
+    render();
+}
+
+/* DELETE */
+function deletePlayer(id){
+    data = data.filter(x => x.id !== id);
+    save();
+    render();
+}
+
+/* RENDER */
+function render(){
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach((p, i) => {
+        let row = document.createElement("div");
+        row.className = "row";
+
+        row.innerHTML = `
+            <div class="rank">#${i+1}</div>
+
+            <div class="player">
+                <img src="${skin(p.name)}" class="skin">
+                ${p.name}
+            </div>
+
+            <div class="region ${p.region}">${p.region}</div>
+
+            ${admin ? `
+                <button onclick="editPlayer(${p.id})">Edit</button>
+                <button onclick="deletePlayer(${p.id})">X</button>
+            ` : ""}
+        `;
+
+        list.appendChild(row);
+    });
+}
+
+render();
+</script>
+
+</body>
+</html>
